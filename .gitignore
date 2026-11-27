@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+._*
+
+# Swift / Xcode 构建产物
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+build/
+
+# 临时文件与日志
+*.log
+*.tmp
+*.swp
+*~
+tmp/
+
+# 敏感配置、令牌与本机私有数据
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.cer
+*.mobileprovision
+*.token
+secrets/
+credentials*
+# 正式版用户配置与会话数据不入库（默认位于 ~/Library/Application Support/TermHarbor/）
+profiles.json
+sessions.json
+local/
+
+# 打包产物
+dist/
+
+# 已归档的可行性验证（archive/spikes）的构建产物已由上方 .build/ 与 .swiftpm/ 规则覆盖。
+
+# 本地验证构建的输出目录（packaging/build-app.sh <目录>）
+verify-build/

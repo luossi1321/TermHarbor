@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="50 50 412 412" role="img" aria-label="TermHarbor terminal and layered harbor icon">
+  <title>TermHarbor</title>
+  <desc>Standalone terminal window with a command prompt and overlapping cyan and violet session waves, on a transparent background.</desc>
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#8cd8ff"/>
+      <stop offset="0.34" stop-color="#498ee9"/>
+      <stop offset="0.75" stop-color="#2253a9"/>
+      <stop offset="1" stop-color="#17366f"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.95" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#142b55"/>
+      <stop offset="0.58" stop-color="#071630"/>
+      <stop offset="1" stop-color="#102653"/>
+    </linearGradient>
+    <linearGradient id="titlebar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d477c"/>
+      <stop offset="1" stop-color="#1b315b"/>
+    </linearGradient>
+    <linearGradient id="tealPane" x1="0" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#29ecff"/>
+      <stop offset="0.35" stop-color="#03bcd3"/>
+      <stop offset="1" stop-color="#065c9b"/>
+    </linearGradient>
+    <linearGradient id="purplePane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1ff3d5"/>
+      <stop offset="0.34" stop-color="#208cbf"/>
+      <stop offset="0.68" stop-color="#504cce"/>
+      <stop offset="1" stop-color="#7331d6"/>
+    </linearGradient>
+    <linearGradient id="frontWave" x1="0" y1="0" x2="1" y2="0.65">
+      <stop offset="0" stop-color="#20d6fa"/>
+      <stop offset="0.30" stop-color="#1e9fee"/>
+      <stop offset="0.62" stop-color="#446adf"/>
+      <stop offset="1" stop-color="#9058ef"/>
+    </linearGradient>
+    <linearGradient id="bottomWave" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#075eaf"/>
+      <stop offset="0.52" stop-color="#1a64c4"/>
+      <stop offset="1" stop-color="#5028b5"/>
+    </linearGradient>
+    <linearGradient id="promptGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e9f5ff"/>
+    </linearGradient>
+    <clipPath id="windowClip">
+      <rect x="50" y="50" width="412" height="412"/>
+    </clipPath>
+  </defs>
+  <!-- 由 TermHarbor_Icon.svg 派生：去掉标题栏与三个按钮，提示符上移；作品铺满整个方形画布，圆角与边缘光泽由 macOS 按新图标格式（.icon）统一加上。 -->
+  <rect x="50" y="50" width="412" height="412" fill="url(#glass)"/>
+  <g clip-path="url(#windowClip)">
+    <g transform="translate(50 50) scale(1.0148) translate(-53 -54)">
+      <g transform="translate(0 -40)"><path d="M108 171 L165 214 L108 257" fill="none" stroke="url(#promptGlow)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M190 256 H249" fill="none" stroke="url(#promptGlow)" stroke-width="15" stroke-linecap="round"/></g>
+
+      <!-- Two overlapping session panels -->
+      <path d="M164 326 C166 306 178 297 196 293 L330 266 C348 263 359 272 359 288 L359 408 C309 432 208 435 164 412Z" fill="url(#tealPane)"/>
+      <path d="M164 326 C166 306 178 297 196 293 L330 266 C348 263 359 272 359 288" fill="none" stroke="#73f6ff" stroke-width="2.4" opacity="0.5"/>
+      <path d="M263 329 C263 311 274 304 294 299 L413 268 C432 263 446 271 446 289 L446 419 C395 443 301 445 263 422Z" fill="url(#purplePane)"/>
+      <path d="M263 329 C263 311 274 304 294 299 L413 268 C432 263 446 271 446 289" fill="none" stroke="#bd91ff" stroke-width="2.4" opacity="0.55"/>
+
+      <!-- Interleaving harbor waves -->
+      <path d="M35 379 C93 355 138 351 191 363 C242 374 276 402 335 413 C377 422 426 406 479 368 V500 H35Z" fill="url(#bottomWave)"/>
+      <path d="M36 383 C100 355 158 357 215 371 C271 385 312 411 374 410 C416 409 448 391 481 375 L481 500 H36Z" fill="url(#frontWave)"/>
+      <path d="M52 409 C112 397 168 409 223 422 C294 440 348 443 399 424 C421 416 444 399 465 392 V500 H52Z" fill="url(#bottomWave)" opacity="0.93"/>
+    </g>
+  </g>
+</svg>
