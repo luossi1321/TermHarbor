@@ -22,6 +22,9 @@ trap 'rm -rf "$STAGE"' EXIT
 NEW="$STAGE/TermHarbor.app"
 mkdir -p "$NEW/Contents/MacOS" "$NEW/Contents/Resources"
 cp "$ROOT/packaging/Info.plist" "$NEW/Contents/Info.plist"
+mkdir -p "$NEW/Contents/Resources/Licenses"
+cp "$ROOT/LICENSE" "$NEW/Contents/Resources/Licenses/TermHarbor.txt"
+cp "$CORE/.build/checkouts/SwiftTerm/LICENSE" "$NEW/Contents/Resources/Licenses/SwiftTerm.txt"
 # 界面文字的本地化表（程序内只写英文键，见 core/Sources/TermHarborApp/L10n.swift）。
 cp -R "$ROOT/packaging/zh-Hant.lproj" "$NEW/Contents/Resources/"
 # 应用图标：新格式（Assets.car，与 Terminal 相同，由 macOS 统一加圆角）加兼容用的 AppIcon.icns。

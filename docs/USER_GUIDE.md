@@ -7,13 +7,13 @@ TermHarbor 是一个 macOS 原生应用，用来集中管理 Claude Code、Codex
 
 界面文字为繁体中文，本文引用按钮、菜单和提示时保留界面原文。
 
-版本：v0.1.2（build 10），2026-11-27。
+版本：v0.1.3（build 11），2026-11-28。
 
 ## 1. 安装与启动
 
 | 项目 | 说明 |
 |---|---|
-| 应用位置 | 正式版安装包在 `dist/release/<版本>/`（例如 `dist/release/0.1.2/`），每个版本一个文件夹。由 `packaging/build-app.sh` 构建（本机临时签名，无需开发者账号） |
+| 应用位置 | Apple 芯片 Mac 请从 [v0.1.3 发布页](https://github.com/luossi1321/TermHarbor/releases/tag/v0.1.3) 下载 DMG，打开后将 TermHarbor 拖到「应用程序」。也提供 ZIP 和 SHA-256 校验文件。 |
 | 启动方式 | 在 Finder 中双击即可，不需要先打开 Terminal |
 | 正式数据 | `~/Library/Application Support/TermHarbor`：`profiles.json` 是配置，`sessions.json` 是会话记录，`tickets/` 是一次性启动票据 |
 | 首次启动 | 没有任何预置配置，也不会探测本机装了哪些 CLI，配置全部由用户自己新增 |

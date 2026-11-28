@@ -7,7 +7,9 @@ A native macOS app (Swift / AppKit + [SwiftTerm](https://github.com/migueldeicaz
 - A **Project Files** panel browses your local conversation history by folder (read-only), searches it, and copies a conversation's working directory so you can `cd` there and resume it with the CLI itself.
 - Session identity is tracked by PID + start time + TTY, not by window titles.
 
-**Status:** personal project, v0.1.2. The UI is in Traditional Chinese; docs and code comments are in Simplified Chinese. The app is ad-hoc signed and not notarized.
+**Status:** personal project, v0.1.3. The UI is in Traditional Chinese; docs and code comments are in Simplified Chinese. The app is ad-hoc signed and not notarized.
+
+[Download v0.1.3 for Apple silicon](https://github.com/luossi1321/TermHarbor/releases/tag/v0.1.3) (DMG, ZIP and SHA-256 checksums).
 
 **Requirements:** macOS 14 or later; Swift 6 toolchain (Xcode or Command Line Tools) to build.
 
