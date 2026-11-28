@@ -72,6 +72,15 @@ import Testing
     // 缓存：再次读取得到相同结果；记录文件从未被修改。
     let before = try Data(contentsOf: claudeFile)
     #expect(HistoryIndex(roots: roots, cacheURL: cacheURL).refresh() == entries)
+
+    // 升级后可丢弃不兼容的索引，并从原始记录重新建立可供下次启动使用的缓存。
+    var oldCache = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: cacheURL)) as? [String: Any])
+    oldCache["version"] = -1
+    try JSONSerialization.data(withJSONObject: oldCache).write(to: cacheURL)
+    let upgraded = HistoryIndex(roots: roots, cacheURL: cacheURL)
+    #expect(upgraded.cachedEntries().isEmpty)
+    #expect(upgraded.refresh() == entries)
+    #expect(HistoryIndex(roots: roots, cacheURL: cacheURL).cachedEntries() == entries)
     #expect(try Data(contentsOf: claudeFile) == before)
     // 面板打开期间的定时检查（newOnly）：新对话立即出现；已列出、仍在变化的对话不重新解析，留待完整刷新。
     let quick = HistoryIndex(roots: roots, cacheURL: cacheURL)

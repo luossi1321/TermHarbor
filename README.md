@@ -17,6 +17,8 @@ packaging/build-app.sh                # builds dist/TermHarbor.app (ad-hoc signe
 packaging/make-release.sh             # dmg + zip in dist/release/<version>/
 ```
 
+See the [project roadmap](ROADMAP.md) for current priorities and release checks.
+
 Licensed under the [MIT License](LICENSE).
 
 ---
@@ -30,7 +32,7 @@ TermHarbor 是 macOS 原生应用，用来集中管理 Claude Code、Codex、Gro
 - 「项目文件」面板按目录浏览本机的对话历史（只读）并支持搜索。点击对话会复制它的工作目录，你可以 `cd` 过去后用 CLI 自己的命令恢复。
 - 会话身份以 PID + 启动时间 + TTY 判断，不依赖窗口标题。
 
-界面为繁体中文，文档与代码注释为简体中文。使用方法见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)，架构与模块见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，各版本变化见 [docs/releases/](docs/releases/)。
+界面为繁体中文，文档与代码注释为简体中文。使用方法见 [docs/USER_GUIDE.md](docs/USER_GUIDE.md)，架构与模块见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，各版本变化见 [docs/releases/](docs/releases/)。近期目标和设计取舍见[项目路线图](ROADMAP.md)。
 
 ## 构建、测试与打包
 

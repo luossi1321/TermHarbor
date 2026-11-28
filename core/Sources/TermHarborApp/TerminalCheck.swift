@@ -365,6 +365,10 @@ final class TerminalCheck {
             elif name == 'cursor':
                 w('\x1b[2J\x1b[H')
                 w('\x1b[5;10HAT-5-10\x1b[10;1HROW-10\x1b[3;3HXX\x1b[3;3HYY\x1b[8;1Hline-8-to-clear\x1b[8;1H\x1b[2KCLEARED-8\n')
+            elif name == 'paste-on':
+                w('\x1b[?2004h')
+            elif name == 'paste-off':
+                w('\x1b[?2004l')
             elif name == 'clear':
                 w('\x1b[2J\x1b[3J\x1b[HAFTER-CLEAR\n')
             elif name == 'alt-on':
@@ -488,14 +492,28 @@ final class TerminalCheck {
         // 2. 输入法：经 NSTextInputClient 的组字（marked text）与提交
         mark = log(a).count
         a.view.window?.makeFirstResponder(a.view)
-        a.view.setMarkedText("zhong wen", selectedRange: NSRange(location: 9, length: 0), replacementRange: NSRange(location: NSNotFound, length: 0))
+        let noReplacement = NSRange(location: NSNotFound, length: 0)
+        for preedit in ["ㄓㄨㄥ", "zhong wen"] {
+            a.view.setMarkedText(preedit, selectedRange: NSRange(location: preedit.utf16.count, length: 0),
+                                 replacementRange: noReplacement)
+        }
+        let anchor = a.view.firstRect(forCharacterRange: a.view.markedRange(), actualRange: nil)
+        let visible = a.view.window?.convertToScreen(a.view.convert(a.view.visibleRect, to: nil))
+        check("input", "Marked text supplies an on-screen candidate anchor inside the terminal",
+              a.view.hasMarkedText() && !anchor.isEmpty && visible?.intersects(anchor) == true)
         await pause(0.3)
         let duringComposition = input(a, after: mark)
-        a.view.insertText("中文輸入", replacementRange: NSRange(location: NSNotFound, length: 0))
+        let selected = "中文，句號。"
+        a.view.insertText(selected, replacementRange: noReplacement)
         await pause(0.5)
         let committed = input(a, after: mark)
-        check("input", "During IME composition nothing is sent; committing sends UTF-8 Chinese",
-              duringComposition.isEmpty && committed == Array("中文輸入".utf8), "composing: \(hex(duringComposition)); committed: \(String(decoding: committed, as: UTF8.self))")
+        check("input", "Preedit sends no bytes; committing sends Chinese and full-width punctuation exactly once",
+              duringComposition.isEmpty && !a.view.hasMarkedText() && committed == Array(selected.utf8), hex(committed))
+        mark = log(a).count
+        key(a.view, "\r", "\r", 36)
+        await pause(0.3)
+        check("input", "A separate Return after the text commit sends one carriage return",
+              input(a, after: mark) == [0x0d])
         check("input", "Real Chinese input method (switching input sources, candidate window)", nil, "Needs an on-screen check with a real input method; this check only uses SwiftTerm's NSTextInputClient interface")
 
         // 3. 渲染：颜色、宽字元
@@ -597,12 +615,17 @@ final class TerminalCheck {
         let copied = pasteboard.string(forType: .string) ?? ""
         check("input", "Select all and copy to the clipboard", copied.contains("COPY-ME-复制"), copied.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60).description)
         pasteboard.clearContents()
-        pasteboard.setString("PASTE-粘贴 ok", forType: .string)
+        let multiline = "第一行，中文。\n第二行！"
+        await command(a, "paste-on")
+        pasteboard.setString(multiline, forType: .string)
         mark = log(a).count
         a.view.paste(self)
         await pause(0.5)
         let pasted = input(a, after: mark)
-        check("input", "Paste from the clipboard reaches the program", String(decoding: pasted, as: UTF8.self) == "PASTE-粘贴 ok", hex(pasted))
+        let expectedPaste = "\u{1b}[200~" + multiline + "\u{1b}[201~"
+        check("input", "Bracketed paste preserves two Chinese lines without a trailing Return",
+              pasted == Array(expectedPaste.utf8), hex(pasted))
+        await command(a, "paste-off")
         pasteboard.clearContents()
         if !saved.isEmpty {
             pasteboard.writeObjects(saved.map { types in
