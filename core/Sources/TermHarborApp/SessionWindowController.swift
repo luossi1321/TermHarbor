@@ -260,9 +260,9 @@ final class SessionWindowController: NSWindowController, NSWindowDelegate, NSTab
         updatePath()
     }
 
-    /// 左栏显示的名称：用户改过的名称 > 终端中程序设置的标题（与 Terminal.app 窗口标题相同的来源）> “終端頁 N”。
+    /// 左栏显示的名称：用户改过的名称 > 终端中程序设置的标题（恢复页尚未运行 CLI 时不用 shell 的标题）（与 Terminal.app 窗口标题相同的来源）> “終端頁 N”。
     func name(of s: ManagedSession) -> String {
-        if s.displayName == nil, let title = page(for: s)?.title, !title.isEmpty { return title }
+        if s.displayName == nil, s.restoredFrom == nil || s.evidence.cliObserved, let title = page(for: s)?.title, !title.isEmpty { return title }
         return SessionPresentation.name(s, index: nameIndex(s))
     }
 

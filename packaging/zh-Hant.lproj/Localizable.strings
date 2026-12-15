@@ -178,3 +178,9 @@
 "egress check failed" = "出口檢查未通過";
 "process guard registration failed" = "程序保護登記失敗";
 "tool environment script missing or unreadable" = "工具環境腳本缺失或不可讀";
+
+/* 重新打开时恢复上次的终端页 */
+"Restored session · working directory: %@" = "已恢復 · 工作路徑：%@";
+"%@ pages from the last run could not be restored" = "上次的 %@ 個終端頁無法恢復";
+"Restored · CLI interrupted" = "已恢復 · CLI 已中斷";
+"Restored" = "已恢復";

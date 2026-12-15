@@ -97,7 +97,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             TerminalCheck(delegate: self, reportDir: URL(fileURLWithPath: report, isDirectory: true)).start()
             return
         }
-        // 重新打开 App：上次的终端页已随进程结束；核对后，会话列表中显示为已结束。
+        // 重新打开 App：上次的终端页已随进程结束。先在原工作目录恢复为普通 shell 页（须在第一次核对之前读取），
+        // 并打开这些页所属配置的窗口；有恢复的页时收起启动器。
+        controller.restorePreviousPages { [weak self] profiles in
+            guard let self else { return }
+            for profile in profiles { self.showWindow(for: profile) }
+            if !profiles.isEmpty { self.launcher.window?.orderOut(nil) }
+        }
         controller.refresh()
         controller.startTimer()
         controller.warmHistory()
@@ -114,6 +120,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateNow
     }
 
+    /// Dock 图标右键菜单：打开配置后启动器会自动收起，从这里叫回。
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let item = NSMenuItem(title: L("Launcher"), action: #selector(showLauncher), keyEquivalent: "")
+        item.target = self
+        menu.addItem(item)
+        return menu
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if !flag { showLauncher() }
         return true
@@ -122,9 +137,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: 窗口
 
     /// 首页点击配置：打开该配置的终端窗口；若此配置还没有进行中的终端页，直接新建一个。
+    /// 打开后收起启动器（不关闭），需要时用 ⌘L 叫回。
     func open(profile: LaunchProfile) {
         let window = showWindow(for: profile)
         if !controller.hasActiveSession(profileID: profile.id) { window.addSession() }
+        launcher.window?.orderOut(nil)
     }
 
     @discardableResult

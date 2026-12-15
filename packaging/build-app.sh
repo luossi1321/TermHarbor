@@ -1,6 +1,6 @@
 #!/bin/bash
 # 构建 TermHarbor.app（本地使用，ad-hoc 签名，无需开发者账号）。
-# 用法：packaging/build-app.sh [输出目录]   → 产物 <输出目录>/TermHarbor.app（默认 dist/）
+# 用法：packaging/build-app.sh [输出目录]   → 产物 <输出目录>/app.noindex/TermHarbor.app（默认 dist/）
 #      验证构建时传入其他目录，避免替换 dist/ 中与已发布版本一致的应用。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -8,7 +8,9 @@ CORE="$ROOT/core"
 OUT="${1:-$ROOT/dist}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-APP="$OUT/TermHarbor.app"
+# 应用放在 app.noindex/ 中：Spotlight / 启动台不收录，搜索时只出现 /Applications 中安装的那一个。
+mkdir -p "$OUT/app.noindex"
+APP="$OUT/app.noindex/TermHarbor.app"
 
 cd "$CORE"
 # --disable-sandbox：只关闭 SwiftPM 自身编译 manifest 时的 sandbox-exec（在已处于沙箱的终端中无法嵌套）。

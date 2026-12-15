@@ -145,6 +145,8 @@ final class AppController {
 
     func hasActiveSession(profileID: UUID) -> Bool {
         sessions(profileID: profileID).contains { s in
+            // 恢复的 shell 页中还没有运行 CLI：不算进行中，从首页打开时仍新建一页 CLI。
+            if s.restoredFrom != nil, !s.evidence.cliObserved { return false }
             switch s.status {
             case .pending, .dispatched, .running: return true
             // 已结束、失败、未知的页即使仍打开也不算进行中：从首页再次打开时会新建一页。
@@ -169,6 +171,35 @@ final class AppController {
                 if case .failure(let error) = result { post(message: L("New page failed: ") + describe(error)) }
                 NotificationCenter.default.post(name: Self.sessionsChanged, object: nil)
                 completion?(result)
+            }
+        }
+    }
+
+    /// 重新打开 App 时恢复上次运行结束时仍打开的终端页（像 Terminal 一样）：页面都在，CLI 已中断，
+    /// 每页在原工作目录运行普通登录 shell，页首显示恢复时间与工作路径。
+    /// 必须在本次运行第一次核对之前调用（候选在调用时立即读取）。完成后回调恢复了终端页的配置（按出现顺序）。
+    func restorePreviousPages(completion: @escaping ([LaunchProfile]) -> Void) {
+        let previous = manager.sessionsOpenAtLastExit(before: Self.launchedAt)
+        guard !previous.isEmpty else { completion([]); return }
+        queue.async { [self] in
+            var restored: [LaunchProfile] = []
+            var failures = 0
+            for s in previous {
+                terminals.nextProfileID = s.profileID
+                terminals.nextBanner = "\u{1b}[2m" + L("Restored session · working directory: %@", s.currentDirectory) + "\u{1b}[0m\r\n"
+                do {
+                    try manager.coordinator.startRestoredShell(from: s, directory: s.currentDirectory, shell: LoginShellLookup.userShell)
+                    if !restored.contains(where: { $0.id == s.profileID }) { restored.append(s.profileSnapshot) }
+                } catch {
+                    failures += 1
+                }
+                terminals.nextBanner = nil
+            }
+            manager.refresh()
+            DispatchQueue.main.async { [self] in
+                if failures > 0 { post(message: L("%@ pages from the last run could not be restored", String(failures))) }
+                NotificationCenter.default.post(name: Self.sessionsChanged, object: nil)
+                completion(restored)
             }
         }
     }

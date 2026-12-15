@@ -9,7 +9,7 @@ VERSION="$(plutil -extract CFBundleShortVersionString raw "$ROOT/packaging/Info.
 REL="$ROOT/dist/release/$VERSION"
 if [ -e "$REL" ]; then echo "版本 $VERSION 已发布（$REL 已存在），拒绝覆盖。" >&2; exit 1; fi
 "$ROOT/packaging/build-app.sh" >/dev/null
-APP="$ROOT/dist/TermHarbor.app"
+APP="$ROOT/dist/app.noindex/TermHarbor.app"
 codesign --verify --strict "$APP"
 mkdir -p "$REL"
 ditto -c -k --keepParent "$APP" "$REL/TermHarbor-v$VERSION.zip"

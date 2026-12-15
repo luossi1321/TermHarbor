@@ -19,7 +19,9 @@ public enum SessionPresentation {
         case .pending, .dispatched:
             result = (L("Starting"), .pending)
         case .running:
-            if s.cli == .claudeCode, s.evidence.sandbox == .inferredFromGuardChain {
+            if s.restoredFrom != nil, !s.evidence.cliObserved {
+                result = (L("Restored · CLI interrupted"), .ended)
+            } else if s.cli == .claudeCode, s.evidence.sandbox == .inferredFromGuardChain {
                 result = (L("Running · launched through the guard and sandbox"), .running)
             } else if s.evidence.cliObserved {
                 result = (L("Running"), .running)
@@ -41,7 +43,7 @@ public enum SessionPresentation {
     public static func badge(_ s: ManagedSession) -> String {
         switch s.status {
         case .pending, .dispatched: L("Starting")
-        case .running: ""
+        case .running: s.restoredFrom != nil && !s.evidence.cliObserved ? L("Restored") : ""
         case .exited: L("Ended")
         case .failed: L("Failed")
         case .unknown: L("Unknown")

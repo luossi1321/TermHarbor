@@ -58,6 +58,17 @@ public final class TerminalSessionManager: @unchecked Sendable {
         registry.all().filter { $0.profileID == profileID }
     }
 
+    /// 上次运行结束时（正常退出、崩溃或关机）终端页仍打开的会话，按创建顺序。
+    /// 终端页随 TermHarbor 进程存在，这些页已经不在了；须在本次运行第一次核对之前读取，核对后它们会标记为已关闭。
+    /// 启动失败的页不在其中。
+    public func sessionsOpenAtLastExit(before launch: Date) -> [ManagedSession] {
+        registry.all().filter { s in
+            guard s.createdAt < launch, s.terminal != nil, s.terminalState == .open || s.terminalState == .unknown else { return false }
+            if case .failed = s.status { return false }
+            return true
+        }
+    }
+
     // MARK: - 新建
 
     /// 启动器首页选择配置后新建。`clickID` 由界面为每次点击生成：同一点击重复送达只返回首次结果。

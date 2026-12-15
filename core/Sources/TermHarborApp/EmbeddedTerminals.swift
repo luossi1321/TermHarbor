@@ -33,6 +33,8 @@ final class EmbeddedTerminals: TerminalScripting, @unchecked Sendable {
     var onTitle: (Page) -> Void = { _ in }
     /// 下一次 openWindow 所属的配置（由 AppController 在同一后台队列中、调用新建之前设置）。
     var nextProfileID: UUID?
+    /// 下一次 openWindow 在终端中先显示的文字（只显示，不发给程序）；用后清空。设置方式同 `nextProfileID`。
+    var nextBanner: String?
 
     private(set) var pages: [Int: Page] = [:]
     /// 终端页编号在各次启动之间也不能重复：会话记录会保存编号，若每次都从 1 开始，
@@ -62,6 +64,8 @@ final class EmbeddedTerminals: TerminalScripting, @unchecked Sendable {
 
     func openWindow(command: String) throws -> TerminalLocation {
         guard let profileID = nextProfileID else { throw TerminalScriptingError.failed("No profile was specified for the terminal page") }
+        let banner = nextBanner
+        nextBanner = nil
         let page: Page = onMain {
             let view = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 760, height: 520))
             Self.apply(TerminalLook.current, to: view)
@@ -69,6 +73,7 @@ final class EmbeddedTerminals: TerminalScripting, @unchecked Sendable {
             let page = Page(id: nextID, profileID: profileID, view: view)
             nextID += 1
             pages[page.id] = page
+            if let banner { view.feed(text: banner) }
             view.startProcess(executable: shell, args: Self.shellArguments(command: command),
                               environment: Terminal.getEnvironmentVariables(termName: "xterm-256color"),
                               execName: "-" + (shell as NSString).lastPathComponent,

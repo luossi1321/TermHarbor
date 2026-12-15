@@ -82,6 +82,17 @@ public enum NativeSessionEvidence: String, Codable, Equatable, Sendable {
     case matchedByTimeAndDirectory
 }
 
+/// 重新打开 TermHarbor 时恢复的终端页（像 Terminal 一样）：上次运行结束时仍打开的那一页，CLI 已中断，
+/// 在原工作目录运行普通 shell。
+public struct RestoreOrigin: Codable, Equatable, Sendable {
+    /// 上次运行中那一页的 TermHarbor 会话 ID。
+    public let sessionID: UUID
+
+    public init(sessionID: UUID) {
+        self.sessionID = sessionID
+    }
+}
+
 /// TermHarbor 管理的一个会话（一张终端页对应的一次执行）。
 public struct ManagedSession: Codable, Equatable, Sendable, Identifiable {
     public enum Status: Codable, Equatable, Sendable {
@@ -140,6 +151,8 @@ public struct ManagedSession: Codable, Equatable, Sendable, Identifiable {
     public internal(set) var process: ProcessIdentity?
     public internal(set) var evidence = LaunchEvidence()
     public internal(set) var nativeSessionEvidence: NativeSessionEvidence = .none
+    /// 恢复的终端页（普通 shell）的来历；普通会话为 nil。
+    public internal(set) var restoredFrom: RestoreOrigin?
     public let createdAt: Date
 
     /// 当前应视为该会话工作目录的路径：实际 cwd 优先，其次启动 cwd。

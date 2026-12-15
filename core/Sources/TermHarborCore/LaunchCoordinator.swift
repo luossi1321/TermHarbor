@@ -52,6 +52,18 @@ public final class LaunchCoordinator: @unchecked Sendable {
         return try startNew(with: profile)
     }
 
+    /// 恢复上次运行结束时仍打开的终端页：沿用原配置快照（窗口归属不变），在 `directory` 中运行用户的登录 shell，
+    /// 不启动 CLI、不恢复对话。目录已不存在时改在家目录打开。
+    @discardableResult
+    public func startRestoredShell(from previous: ManagedSession, directory: String, shell: String) throws -> ManagedSession {
+        let cwd = (try? Self.checkedDirectory(directory)) ?? environment.homeDirectory
+        return try dispatch(profile: previous.profileSnapshot, arguments: ["-l"], nativeSessionID: nil,
+                            workingDirectory: cwd, executableOverride: shell) {
+            $0.restoredFrom = RestoreOrigin(sessionID: previous.id)
+            $0.displayName = previous.displayName
+        }
+    }
+
     // MARK: - 统一路径
 
     private func startNew(with profile: LaunchProfile) throws -> ManagedSession {
@@ -73,13 +85,18 @@ public final class LaunchCoordinator: @unchecked Sendable {
     private func dispatch(profile: LaunchProfile,
                           arguments: [String],
                           nativeSessionID: NativeSessionID?,
-                          workingDirectory: String) throws -> ManagedSession {
+                          workingDirectory: String,
+                          executableOverride: String? = nil,
+                          annotate: (inout ManagedSession) -> Void = { _ in }) throws -> ManagedSession {
         // 所有检查在调用执行器之前完成；任何一项失败都不产生请求、不登记会话。
         let cwd = try Self.checkedDirectory(workingDirectory)
         // 路径在这里确认存在且可执行；命令名交给终端页中的 helper，在与 Terminal 相同的登录环境 PATH 中查找。
         let entry = profile.entry.isEmpty ? profile.cli.defaultCommand : profile.entry
         let deferred: String?, executable: String
-        if entry.contains("/") {
+        if let executableOverride {
+            deferred = nil
+            executable = try EntryResolver.resolvePath(executableOverride, homeDirectory: environment.homeDirectory)
+        } else if entry.contains("/") {
             deferred = nil
             executable = try EntryResolver.resolvePath(entry, homeDirectory: environment.homeDirectory)
         } else {
@@ -101,6 +118,7 @@ public final class LaunchCoordinator: @unchecked Sendable {
             nativeSessionID: nativeSessionID, launchDirectory: cwd, status: .pending))
         try registry.update(id) {
             $0.nativeSessionEvidence = nativeSessionID == nil ? .none : .assigned
+            annotate(&$0)
         }
 
         let receipt: LaunchReceipt
