@@ -11,7 +11,7 @@ public final class LaunchCoordinator: @unchecked Sendable {
     public let store: ProfileStore
     public let registry: SessionRegistry
     private let executor: LaunchExecutor
-    private let environment: LaunchEnvironment
+    let environment: LaunchEnvironment
     private let makeID: @Sendable () -> UUID
 
     public init(store: ProfileStore,

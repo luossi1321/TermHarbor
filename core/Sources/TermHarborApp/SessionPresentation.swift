@@ -53,7 +53,7 @@ public enum SessionPresentation {
     /// 工作目录：只把进程上观察到的目录当作实际 cwd；其余情况明确标出。
     public static func directory(_ s: ManagedSession, home: String) -> String {
         switch s.directorySource {
-        case .observed:
+        case .observed, .reportedByCLI:
             return abbreviate(s.actualDirectory ?? s.launchDirectory, home: home)
         case .stale:
             return abbreviate(s.actualDirectory ?? s.launchDirectory, home: home) + L(" (may be outdated)")

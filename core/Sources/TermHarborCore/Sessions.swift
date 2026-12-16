@@ -127,6 +127,8 @@ public struct ManagedSession: Codable, Equatable, Sendable, Identifiable {
         case observed
         /// 曾观察到，但进程已结束或无法再读取，可能已过时。
         case stale
+        /// CLI 自己回报的工作目录（Codex 终端标题，见 CodexTitle）。Codex 进程的 cwd 不随对话目录变化，此时以回报为准。
+        case reportedByCLI
     }
 
     /// TermHarbor 内部会话 ID。

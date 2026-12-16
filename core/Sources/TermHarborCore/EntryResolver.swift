@@ -107,7 +107,10 @@ enum ArgumentPolicy {
         case .claudeCode:
             guard let id = nativeSessionID else { return [] }
             return ["--session-id", id.value]
-        case .codex, .grok:
+        case .codex:
+            // 让 Codex 在终端标题中写出当前工作目录与对话 ID（见 CodexTitle），用于记录工作目录。
+            return CodexTitle.launchArguments
+        case .grok:
             return []
         }
     }

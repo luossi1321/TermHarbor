@@ -108,7 +108,7 @@ final class Fixture {
     #expect(f.executor.requests.count == 2)
     let r2 = try #require(f.executor.requests.last)
     // 命令名交给终端页中的 helper 在登录环境的 PATH 中查找；配置原文保持“codex”，不追加 --cd 等参数。
-    #expect(r2.entry == "codex" && r2.commandName == "codex" && r2.argv == ["codex"])
+    #expect(r2.entry == "codex" && r2.commandName == "codex" && r2.argv == ["codex"] + CodexTitle.launchArguments)
     #expect(r2.nativeSessionID == nil && s2.nativeSessionID == nil && r2.workingDirectory == f.home)
 
     // 左栏“＋”：同一配置再开一页，恰好一个新请求，会话 ID 互不相同。

@@ -474,6 +474,24 @@ func builtHelper() throws -> String {
     #expect(t.session(s.id).status == .failed("The launcher exited before the CLI started (exit code 3)"))
 }
 
+/// 启动脚本以子进程运行 CLI 时，工作路径取 CLI 本体的 cwd（CLI 内 /cd 只改变 CLI 进程），不取启动脚本的 cwd。
+@Test func cwdIsTakenFromCLIChildNotLauncherScript() throws {
+    let t = try TerminalFixture()
+    let p = try t.base.store.create(ProfileDraft(name: "Claude", cli: .claudeCode, entry: "claude"))
+    let project = try t.base.directory("项目")
+    let s = try t.manager.createSession(profileID: p.id, clickID: UUID())
+    let pid = t.world.windows[0].tabs[0].pid!
+    t.world.exec(pid, image: "/bin/zsh")         // 启动脚本留在家目录
+    let child: Int32 = 5000
+    let tty = t.world.windows[0].tabs[0].tty
+    t.world.processes[child] = ProcessSnapshot(identity: ProcessIdentity(pid: child, startMicroseconds: 9), tty: tty,
+                                               cwd: project, executablePath: "/opt/bin/claude")
+    t.world.childMap[pid] = [child]
+    t.manager.refresh()
+    #expect(t.session(s.id).evidence.cliObserved == true)
+    #expect(t.session(s.id).actualDirectory == project)
+}
+
 /// TH-05：启动中途中断（票据已领取但没有回报）超过时限后不再停在 dispatched。
 @Test func interruptedLaunchBecomesUnknownAfterTimeout() throws {
     let t = try TerminalFixture()

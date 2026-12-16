@@ -61,6 +61,20 @@ public final class TerminalSessionManager: @unchecked Sendable {
     /// 上次运行结束时（正常退出、崩溃或关机）终端页仍打开的会话，按创建顺序。
     /// 终端页随 TermHarbor 进程存在，这些页已经不在了；须在本次运行第一次核对之前读取，核对后它们会标记为已关闭。
     /// 启动失败的页不在其中。
+    /// 终端页中程序设置的标题改变。目前只解读 Codex 标题中的工作目录（见 CodexTitle），其他 CLI 与恢复页忽略。
+    public func terminalTitleChanged(_ title: String, at location: TerminalLocation) {
+        guard let s = registry.all().first(where: { $0.terminal?.location == location && $0.terminalState == .open }),
+              s.cli == .codex, s.restoredFrom == nil, s.isActive,
+              let parsed = CodexTitle.parse(title, home: coordinator.environment.homeDirectory) else { return }
+        let record = parsed.threadPrefix.flatMap { locator?.codexRecordDirectory(threadPrefix: $0) }
+        guard let directory = parsed.resolve(recordDirectory: record) else { return }
+        try? registry.update(s.id) {
+            $0.actualDirectory = URL(fileURLWithPath: directory).standardized.path
+            $0.directorySource = .reportedByCLI
+            $0.directoryObservedAt = now()
+        }
+    }
+
     public func sessionsOpenAtLastExit(before launch: Date) -> [ManagedSession] {
         registry.all().filter { s in
             guard s.createdAt < launch, s.terminal != nil, s.terminalState == .open || s.terminalState == .unknown else { return false }
@@ -197,7 +211,15 @@ public final class TerminalSessionManager: @unchecked Sendable {
             } else {
                 s.status = .running
             }
-            if let cwd = snap.cwd {
+            // 启动脚本（zsh 等）常以子进程运行 CLI，CLI 内切换目录（如 Claude Code 的 /cd）只改变 CLI 进程的 cwd。
+            // 因此优先读进程树中最上层的 CLI 本体（主进程）的 cwd，找不到时才退回登记的顶层进程。
+            let cliMember = s.restoredFrom == nil
+                ? inspector.processTree(root: process.pid).dropFirst().first { pid in
+                    inspector.snapshot(pid: pid)?.executablePath.map { Self.isCLIImage($0, cli: s.cli) } ?? false }
+                : nil
+            if s.directorySource == .reportedByCLI {
+                // CLI 自己回报的目录优先（Codex 进程的 cwd 不随对话目录变化）。
+            } else if let cwd = cliMember.flatMap({ inspector.snapshot(pid: $0)?.cwd }) ?? snap.cwd {
                 s.actualDirectory = cwd
                 s.directorySource = .observed
                 s.directoryObservedAt = now()
@@ -242,7 +264,8 @@ public final class TerminalSessionManager: @unchecked Sendable {
                     }
                 }
             }
-            if s.status == .running, let locator {
+            // 恢复的终端页只运行普通 shell，不对应任何 CLI 会话记录。
+            if s.status == .running, s.restoredFrom == nil, let locator {
                 if s.nativeSessionID == nil {
                     if let found = locator.discoverSession(cli: s.cli, pid: process.pid) {
                         s.nativeSessionID = found
@@ -260,7 +283,7 @@ public final class TerminalSessionManager: @unchecked Sendable {
             }
         } else if s.process != nil || exited {
             s.status = Self.statusAfterExit(s)
-            if s.directorySource == .observed { s.directorySource = .stale }
+            if s.directorySource == .observed || s.directorySource == .reportedByCLI { s.directorySource = .stale }
         }
 
         reconcileTerminal(&s, tabs: tabs, instance: instance)

@@ -28,7 +28,7 @@ import Testing
     #expect(f.executor.requests.last?.commandName == "grok" && f.executor.requests.last?.argv == ["grok"])
     let path = try f.store.create(ProfileDraft(name: "Agent", cli: .codex, entry: spaced + "/my agent"))
     _ = try coordinator.startNewSession(profileID: path.id)
-    #expect(f.executor.requests.last?.argv == [spaced + "/my agent"] && f.executor.requests.last?.commandName == nil)
+    #expect(f.executor.requests.last?.argv == [spaced + "/my agent"] + CodexTitle.launchArguments && f.executor.requests.last?.commandName == nil)
 
     // 启动器不能为空；旧版本保存的空启动器读回时补成该 CLI 的默认命令。
     #expect(throws: ProfileError.invalidEntry("Launcher cannot be empty")) { try ProfileDraft(name: "x", cli: .codex, entry: "  ").validated() }

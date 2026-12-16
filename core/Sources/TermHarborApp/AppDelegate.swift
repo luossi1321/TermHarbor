@@ -68,7 +68,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApp.mainMenu = buildMenu()
         controller.terminals.onFocus = { [weak self] page in self?.sessionWindows[page.profileID]?.display(page) }
-        controller.terminals.onTitle = { [weak self] page in self?.sessionWindows[page.profileID]?.titleChanged(page) }
+        controller.terminals.onTitle = { [weak self] page in
+            guard let self else { return }
+            controller.manager.terminalTitleChanged(page.title, at: TerminalLocation(windowID: page.id, tty: page.tty))
+            sessionWindows[page.profileID]?.titleChanged(page)
+        }
         launcher = LauncherWindowController(app: controller)
         launcher.openProfile = { [weak self] in self?.open(profile: $0) }
         launcher.showWindow(nil)

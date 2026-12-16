@@ -66,7 +66,7 @@ private func writeGuardRecord(_ dir: URL, _ identity: ProcessIdentity, startOver
     let cx = try t.manager.createSession(profileID: codex.id, clickID: UUID())
     t.manager.refresh()
     let cpid = t.session(cx.id).process!.pid
-    #expect(t.world.argv[cpid] == ["codex"])
+    #expect(t.world.argv[cpid] == ["codex"] + CodexTitle.launchArguments)
     t.world.exec(cpid, image: "/opt/homebrew/bin/codex")
     t.manager.refresh()
     #expect(t.session(cx.id).evidence.cliObserved && t.session(cx.id).evidence.guardRegistered == nil)
